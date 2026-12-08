@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bodas de Plata | José Luis & Olga Lidia</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cormorant Garamond, Great Vibes y Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome para iconos elegantes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        script: ['"Great Vibes"', 'cursive'],
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        sans: ['"Montserrat"', 'sans-serif'],
+                    },
+                    colors: {
+                        ivory: '#FAF8F5',
+                        silverLight: '#E5E7EB',
+                        silverMid: '#9CA3AF',
+                        silverDark: '#4B5563',
+                        champagne: '#D4AF37',
+                        warmGold: '#C5A059',
+                        charcoal: '#2C3036',
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'shimmer': 'shimmer 3s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        shimmer: {
+                            '0%': { backgroundPosition: '-200% center' },
+                            '100%': { backgroundPosition: '200% center' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos personalizados para texturas, brillos y animaciones del sobre */
+        body {
+            background-color: #FAF8F5;
+            color: #2C3036;
+            overflow-x: hidden;
+        }
+
+        /* Efecto de texto plateado/dorado metálico */
+        .metallic-text {
+            background: linear-gradient(90deg, #6B7280 0%, #D4AF37 25%, #9CA3AF 50%, #C5A059 75%, #4B5563 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 6s linear infinite;
+        }
+
+        /* Estilo de papel fino con textura sutil */
+        .paper-card {
+            background: linear-gradient(145deg, #ffffff 0%, #f7f4ef 100%);
+            box-shadow: 0 20px 50px rgba(75, 85, 99, 0.08), 0 4px 15px rgba(212, 175, 55, 0.06);
+            border: 1px solid rgba(209, 213, 219, 0.6);
+        }
+
+        /* Animación de entrada al hacer scroll */
+        .reveal {
+            opacity: 0;
+            transform: translateY(35px);
+            transition: all 1s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-left {
+            opacity: 0;
+            transform: translateX(-35px);
+            transition: all 1s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal-left.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Sobre interactivo inicial + Respaldo CSS puro con checkbox oculto */
+        #inv-open-toggle:checked ~ #envelope-overlay {
+            opacity: 0 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+            display: none !important;
+        }
+
+        #inv-open-toggle:checked ~ #music-player-bar {
+            display: flex !important;
+        }
+
+        #envelope-overlay {
+            z-index: 9999;
+            transition: opacity 0.85s ease-in-out, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s;
+        }
+        #envelope-overlay.opened {
+            opacity: 0;
+            transform: scale(1.06);
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .wax-seal {
+            background: radial-gradient(circle at 30% 30%, #e6c875, #b88c32 70%, #8c6518 100%);
+            box-shadow: 0 8px 25px rgba(184, 140, 50, 0.45), inset 0 2px 4px rgba(255, 255, 255, 0.6);
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s ease;
+        }
+        .wax-seal:hover {
+            transform: scale(1.08) rotate(3deg);
+            box-shadow: 0 12px 30px rgba(184, 140, 50, 0.65), inset 0 2px 6px rgba(255, 255, 255, 0.8);
+        }
+
+        /* Canvas de partículas flotantes */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* Línea de tiempo vertical con brillo */
+        .timeline-line {
+            background: linear-gradient(to bottom, transparent, #9CA3AF 15%, #D4AF37 50%, #9CA3AF 85%, transparent);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-amber-100 selection:text-amber-900">
+
+    <!-- Checkbox oculto para apertura infalible por CSS puro incluso si JS está restringido -->
+    <input type="checkbox" id="inv-open-toggle" class="sr-only" aria-hidden="true">
+
+    <!-- Canvas de Partículas Flotantes (Destellos plateados y dorados cálidos) -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- Pantalla de Bienvenida: Sobre Interactivo (al tocar cualquier parte de la tarjeta o el sello se abre) -->
+    <div id="envelope-overlay" onclick="abrirPortada()" class="fixed inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-[#F5F2EB] via-[#FAF8F5] to-[#EAE6DF] p-6 text-center cursor-pointer">
+        <!-- Marco ornamental sutil -->
+        <div class="relative w-full max-w-md rounded-3xl paper-card p-8 sm:p-11 border border-gray-200/80 shadow-2xl overflow-hidden">
+            <!-- Detalle decorativo esquinas -->
+            <div class="pointer-events-none absolute top-3 left-3 w-8 h-8 border-t-2 border-l-2 border-amber-400/50 rounded-tl-xl"></div>
+            <div class="pointer-events-none absolute top-3 right-3 w-8 h-8 border-t-2 border-r-2 border-amber-400/50 rounded-tr-xl"></div>
+            <div class="pointer-events-none absolute bottom-3 left-3 w-8 h-8 border-b-2 border-l-2 border-amber-400/50 rounded-bl-xl"></div>
+            <div class="pointer-events-none absolute bottom-3 right-3 w-8 h-8 border-b-2 border-r-2 border-amber-400/50 rounded-br-xl"></div>
+
+            <p class="uppercase tracking-[0.28em] text-xs text-gray-500 font-medium mb-2">Invitación Familiar</p>
+            <h2 class="font-script text-5xl sm:text-6xl metallic-text py-1">Bodas de Plata</h2>
+            <p class="font-serif italic text-lg sm:text-xl text-gray-700 mt-1 mb-5">2001 — 2026</p>
+
+            <p class="font-serif text-base sm:text-lg text-gray-600 mb-6 leading-relaxed">
+                José Luis Trejo Rodríguez<br>
+                <span class="font-script text-2xl text-amber-600">&amp;</span><br>
+                Olga Lidia Zúñiga Ángeles
+            </p>
+
+            <!-- Label vinculado al checkbox oculto + llamada a abrirPortada() -->
+            <label for="inv-open-toggle" id="open-invitation-btn" onclick="abrirPortada()" role="button" tabindex="0" aria-label="Abrir invitación" class="relative z-20 group inline-flex flex-col items-center justify-center focus:outline-none cursor-pointer touch-manipulation select-none">
+                <div class="wax-seal w-24 h-24 rounded-full flex items-center justify-center text-white mb-3">
+                    <div class="w-20 h-20 rounded-full border border-white/40 flex flex-col items-center justify-center">
+                        <span class="font-serif font-bold text-xl tracking-wider">25</span>
+                        <span class="text-[9px] uppercase tracking-widest opacity-90">Años</span>
+                    </div>
+                </div>
+                <span class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/95 border border-gray-200 text-xs uppercase tracking-[0.2em] text-gray-700 font-medium shadow-sm group-hover:bg-amber-50 group-hover:border-amber-300 transition-all">
+                    <i class="fa-regular fa-envelope-open text-amber-600"></i> Abrir Invitación
+                </span>
+            </label>
+        </div>
+    </div>
+
+    <!-- Elemento de audio MP3 local -->
+    <audio id="bg-music" src="te-amo-chayanne.mp3" loop preload="auto"></audio>
+
+    <!-- Barra flotante discreta para controlar "Te Amo" de Chayanne -->
+    <div id="music-player-bar" class="fixed bottom-4 right-4 z-40 hidden items-center gap-3 rounded-full bg-white/95 backdrop-blur-md border border-amber-200/90 shadow-xl px-4 py-2.5 transition-all">
+        <button type="button" onclick="toggleMusicaChayanne()" id="music-toggle-btn" class="w-9 h-9 rounded-full bg-amber-600 hover:bg-amber-700 text-white flex items-center justify-center shadow-sm cursor-pointer transition-colors" aria-label="Reproducir o pausar música">
+            <i id="music-toggle-icon" class="fa-solid fa-pause text-xs"></i>
+        </button>
+        <div class="pr-1">
+            <p class="text-[11px] font-semibold text-gray-800 leading-tight flex items-center gap-1.5">
+                <i class="fa-solid fa-music text-amber-600 text-[10px]"></i> Te Amo — Chayanne
+            </p>
+            <p id="music-status-text" class="text-[10px] text-amber-700 font-medium">Sonando de fondo</p>
+        </div>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL DE LA INVITACIÓN -->
+    <main id="main-content" class="relative z-20 max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-14 sm:space-y-20">
+
+        <!-- 1. PORTADA HERO -->
+        <header class="relative rounded-3xl paper-card p-8 sm:p-14 text-center overflow-hidden reveal">
+            <!-- Resplandor suave superior -->
+            <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-80 bg-amber-200/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gray-100/80 border border-gray-200/80 text-xs uppercase tracking-[0.25em] text-gray-600 mb-6">
+                <i class="fa-solid fa-rings-wedding text-amber-600"></i> Nuestras Bodas de Plata
+            </div>
+
+            <!-- Emblema 25 Años -->
+            <div class="relative inline-block mb-4 animate-float">
+                <span class="font-serif text-6xl sm:text-7xl font-bold metallic-text tracking-tight">25</span>
+                <span class="block text-xs uppercase tracking-[0.35em] text-gray-500 -mt-2">Años de Amor</span>
+            </div>
+
+            <!-- Nombres de los esposos -->
+            <h1 class="font-script text-4xl sm:text-6xl text-gray-800 leading-tight mt-4">
+                José Luis Trejo Rodríguez
+            </h1>
+            <div class="my-2 flex items-center justify-center gap-4">
+                <span class="h-[1px] w-12 sm:w-20 bg-gradient-to-r from-transparent to-amber-400"></span>
+                <span class="font-script text-3xl sm:text-4xl text-amber-600">&amp;</span>
+                <span class="h-[1px] w-12 sm:w-20 bg-gradient-to-l from-transparent to-amber-400"></span>
+            </div>
+            <h1 class="font-script text-4xl sm:text-6xl text-gray-800 leading-tight mb-8">
+                Olga Lidia Zúñiga Ángeles
+            </h1>
+
+            <!-- Fecha destacada -->
+            <div class="inline-block rounded-2xl bg-gradient-to-r from-gray-50 via-white to-gray-50 border border-gray-200/90 px-6 sm:px-10 py-4 shadow-sm">
+                <p class="text-xs uppercase tracking-[0.3em] text-amber-700 font-semibold mb-1">Sábado</p>
+                <p class="font-serif text-2xl sm:text-3xl font-semibold text-gray-800">19 de Diciembre de 2026</p>
+            </div>
+        </header>
+
+        <!-- 2. NARRATIVA EMOTIVA -->
+        <section class="relative rounded-3xl paper-card p-8 sm:p-12 text-center reveal">
+            <i class="fa-solid fa-quote-left text-2xl text-amber-400/60 mb-4 block"></i>
+            
+            <p class="font-serif italic text-2xl sm:text-3xl text-gray-800 leading-relaxed mb-6">
+                “Hace 25 años dijimos <span class="text-amber-700 font-semibold not-italic">'sí'</span> sin imaginar todas las aventuras, aprendizajes y bendiciones que nos esperaban. Hoy, queremos detener el tiempo un momento para agradecer y festejar nuestras <span class="font-semibold text-gray-900">Bodas de Plata</span> rodeados de quienes más queremos.”
+            </p>
+
+            <div class="w-24 h-[1px] bg-gradient-to-r from-transparent via-gray-300 to-transparent mx-auto my-6"></div>
+
+            <p class="font-serif text-xl sm:text-2xl text-gray-700 leading-relaxed">
+                <strong class="font-semibold text-gray-900">José Luis Trejo Rodríguez y Olga Lidia Zúñiga Ángeles</strong> tenemos el honor de invitarlos este <span class="text-amber-700 font-semibold">sábado 19 de diciembre</span>:
+            </p>
+        </section>
+
+        <!-- 3. CONTADOR REGRESIVO DINÁMICO -->
+        <section class="rounded-3xl bg-gradient-to-br from-gray-800 via-gray-900 to-charcoal text-white p-8 sm:p-10 text-center shadow-xl reveal">
+            <p class="uppercase tracking-[0.28em] text-xs text-amber-300/90 mb-2">Falta muy poco para brindar juntos</p>
+            <h2 class="font-serif text-2xl sm:text-3xl mb-2 text-gray-100">Cuenta Regresiva</h2>
+            <p class="inline-flex items-center justify-center gap-2 px-4 py-1 rounded-full bg-white/10 border border-amber-300/30 text-xs sm:text-sm text-amber-200 font-medium tracking-wide mb-6">
+                <i class="fa-regular fa-calendar-check text-amber-300"></i>
+                <span>Sábado 19 de Diciembre, 2026 • 12:00 hrs.</span>
+            </p>
+
+            <div class="grid grid-cols-4 gap-2 sm:gap-5 max-w-lg mx-auto">
+                <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 p-3 sm:p-4">
+                    <span id="days" class="block font-serif text-3xl sm:text-5xl font-bold text-amber-300">--</span>
+                    <span class="text-[10px] sm:text-xs uppercase tracking-widest text-gray-300 mt-1 block">Días</span>
+                </div>
+                <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 p-3 sm:p-4">
+                    <span id="hours" class="block font-serif text-3xl sm:text-5xl font-bold text-white">--</span>
+                    <span class="text-[10px] sm:text-xs uppercase tracking-widest text-gray-300 mt-1 block">Horas</span>
+                </div>
+                <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 p-3 sm:p-4">
+                    <span id="minutes" class="block font-serif text-3xl sm:text-5xl font-bold text-white">--</span>
+                    <span class="text-[10px] sm:text-xs uppercase tracking-widest text-gray-300 mt-1 block">Minutos</span>
+                </div>
+                <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 p-3 sm:p-4">
+                    <span id="seconds" class="block font-serif text-3xl sm:text-5xl font-bold text-amber-200">--</span>
+                    <span class="text-[10px] sm:text-xs uppercase tracking-widest text-gray-300 mt-1 block">Segundos</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. ITINERARIO ANIMADO -->
+        <section class="relative py-4">
+            <div class="text-center mb-10 reveal">
+                <p class="uppercase tracking-[0.25em] text-xs text-amber-700 font-semibold mb-1">Acompáñanos en cada momento</p>
+                <h2 class="font-serif text-3xl sm:text-4xl text-gray-800">Itinerario de la Celebración</h2>
+            </div>
+
+            <div class="relative max-w-2xl mx-auto">
+                <!-- Línea central decorativa -->
+                <div class="hidden sm:block absolute left-1/2 top-4 bottom-4 w-[2px] -translate-x-1/2 timeline-line"></div>
+
+                <div class="space-y-8 sm:space-y-12">
+                    <!-- Evento 1: Misa -->
+                    <div class="relative flex flex-col sm:flex-row items-center justify-between reveal-left">
+                        <div class="w-full sm:w-[45%] rounded-3xl paper-card p-6 sm:p-7 text-center sm:text-right hover:border-amber-300 transition-colors">
+                            <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 mb-3 border border-amber-200/60">
+                                <i class="fa-solid fa-church text-xl"></i>
+                            </div>
+                            <span class="block font-serif text-2xl font-bold text-amber-700">12:00 hrs.</span>
+                            <h3 class="font-serif text-xl font-semibold text-gray-800 mt-1">Misa de Acción de Gracias</h3>
+                            <p class="text-sm text-gray-600 mt-2 leading-relaxed">
+                                Daremos gracias en la <strong>Parroquia del Sagrado Corazón de Jesús</strong>.
+                            </p>
+                            <a href="https://www.google.com/maps/search/?api=1&query=Parroquia+del+Sagrado+Corazon+de+Jesus" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gray-100 hover:bg-amber-600 hover:text-white text-gray-700 text-xs font-medium tracking-wider uppercase transition-all">
+                                <i class="fa-solid fa-location-dot"></i> Ver Ubicación
+                            </a>
+                        </div>
+
+                        <!-- Punto central -->
+                        <div class="hidden sm:flex items-center justify-center w-10 h-10 rounded-full bg-white border-2 border-amber-400 shadow-md z-10 text-amber-600">
+                            <i class="fa-solid fa-heart text-xs"></i>
+                        </div>
+
+                        <div class="hidden sm:block w-[45%]"></div>
+                    </div>
+
+                    <!-- Evento 2: Convivencia -->
+                    <div class="relative flex flex-col sm:flex-row items-center justify-between reveal-right">
+                        <div class="hidden sm:block w-[45%]"></div>
+
+                        <!-- Punto central -->
+                        <div class="hidden sm:flex items-center justify-center w-10 h-10 rounded-full bg-white border-2 border-amber-400 shadow-md z-10 text-amber-600">
+                            <i class="fa-solid fa-champagne-glasses text-xs"></i>
+                        </div>
+
+                        <div class="w-full sm:w-[45%] rounded-3xl paper-card p-6 sm:p-7 text-center sm:text-left hover:border-amber-300 transition-colors">
+                            <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 mb-3 border border-amber-200/60">
+                                <i class="fa-solid fa-utensils text-xl"></i>
+                            </div>
+                            <span class="block font-serif text-2xl font-bold text-amber-700">14:00 hrs.</span>
+                            <h3 class="font-serif text-xl font-semibold text-gray-800 mt-1">Comida y Convivencia</h3>
+                            <p class="text-sm text-gray-600 mt-2 leading-relaxed">
+                                Continuaremos con la comida y convivencia en <strong>Casa Cerrada Los Olivos, Col. Los Manantiales</strong>.
+                            </p>
+                            <a href="https://www.google.com/maps/search/?api=1&query=Cerrada+Los+Olivos+Colonia+Los+Manantiales" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gray-100 hover:bg-amber-600 hover:text-white text-gray-700 text-xs font-medium tracking-wider uppercase transition-all">
+                                <i class="fa-solid fa-map-location-dot"></i> Ver Ubicación
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. DETALLE ESPECIAL INTERACTIVO: ACTITUD Y LLUVIA DE SOBRES (LUNA DE MIEL) -->
+        <section class="relative rounded-3xl paper-card p-8 sm:p-12 text-center overflow-hidden reveal">
+            <!-- Decoración sutil -->
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-gradient-to-br from-amber-100 to-gray-100 border border-amber-200 text-amber-700 mb-5 shadow-inner">
+                <i class="fa-solid fa-face-smile-beam text-2xl"></i>
+            </div>
+
+            <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-gray-800 mb-4">
+                Lo Más Importante Para Nosotros
+            </h2>
+
+            <p class="font-serif text-xl sm:text-2xl text-gray-700 leading-relaxed max-w-xl mx-auto mb-8">
+                “Solo les pedimos una cosa: <span class="font-semibold text-amber-700">vengan con la mejor actitud</span> para reír, recordar y brindar juntos.”
+            </p>
+
+            <!-- Tarjeta Interactiva de Lluvia de Sobres / Luna de Miel -->
+            <div id="envelope-gift-card" onclick="revealHoneymoonCard()" class="cursor-pointer group relative max-w-lg mx-auto rounded-2xl bg-gradient-to-br from-amber-50/90 via-white to-gray-50 border-2 border-dashed border-amber-300/80 p-6 sm:p-8 transition-all duration-500 hover:shadow-xl hover:border-amber-400">
+                <div class="flex flex-col items-center">
+                    <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                        <i id="gift-icon" class="fa-solid fa-envelope-open-text text-xl"></i>
+                    </div>
+                    
+                    <span class="text-xs uppercase tracking-[0.22em] text-amber-700 font-semibold mb-2">
+                        Nota Importante
+                    </span>
+
+                    <p class="font-serif text-lg sm:text-xl text-gray-700 leading-relaxed">
+                        No se preocupen por regalos materiales. Tendremos <strong class="text-gray-900">lluvia de sobres</strong> para ayudarnos a cumplir un sueño pendiente desde <strong class="text-amber-700">2001</strong>:
+                    </p>
+
+                    <div id="honeymoon-highlight" class="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-amber-600 text-white font-serif text-lg sm:text-xl italic shadow-md group-hover:bg-amber-700 transition-colors">
+                        <i class="fa-solid fa-plane-departure text-sm"></i>
+                        <span>¡Irnos por fin de luna de miel!</span>
+                    </div>
+
+                    <p id="tap-hint" class="text-[11px] text-gray-400 mt-3 flex items-center gap-1">
+                        <i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i> Toca esta tarjeta para celebrar nuestro sueño
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. CONFIRMACIÓN DE ASISTENCIA (RSVP POR WHATSAPP) -->
+        <section class="rounded-3xl paper-card p-8 sm:p-12 text-center reveal">
+            <p class="font-serif italic text-2xl sm:text-3xl text-gray-800 mb-3">
+                ¡Nos dará enorme gusto contar con ustedes!
+            </p>
+            <p class="text-sm text-gray-600 max-w-md mx-auto mb-8">
+                Por favor confírmanos tu asistencia y el número de familiares que nos acompañarán para preparar todo con mucho cariño.
+            </p>
+
+            <!-- Formulario rápido para personalizar el mensaje de WhatsApp -->
+            <div class="max-w-md mx-auto space-y-4 mb-6 text-left">
+                <div>
+                    <label for="guest-name" class="block text-xs uppercase tracking-wider text-gray-500 mb-1.5 ml-1">Tu Nombre o Familia</label>
+                    <input type="text" id="guest-name" placeholder="Ej. Familia Pérez Ángeles" class="w-full px-4 py-3 rounded-xl bg-white border border-gray-200 text-gray-800 text-sm focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100 transition-all">
+                </div>
+                <div>
+                    <label for="guest-count" class="block text-xs uppercase tracking-wider text-gray-500 mb-1.5 ml-1">Personas que asisten</label>
+                    <select id="guest-count" class="w-full px-4 py-3 rounded-xl bg-white border border-gray-200 text-gray-800 text-sm focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100 transition-all">
+                        <option value="1 persona">1 persona</option>
+                        <option value="2 personas" selected>2 personas</option>
+                        <option value="3 personas">3 personas</option>
+                        <option value="4 personas">4 personas</option>
+                        <option value="5 o más personas">5 o más personas</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button onclick="sendWhatsAppRSVP()" class="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-medium text-sm tracking-wide shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all cursor-pointer">
+                    <i class="fa-brands fa-whatsapp text-xl"></i>
+                    Confirmar Asistencia por WhatsApp
+                </button>
+
+                <button onclick="copyInvitationText()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium text-xs uppercase tracking-wider transition-all cursor-pointer">
+                    <i class="fa-regular fa-copy"></i>
+                    Copiar Texto
+                </button>
+            </div>
+
+            <!-- Notificación visual (Toast) sin usar alert() -->
+            <div id="toast-message" class="mt-4 hidden items-center justify-center gap-2 text-xs font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded-full py-2 px-4 max-w-xs mx-auto transition-all">
+                <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                <span id="toast-text">Mensaje listo</span>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="text-center pb-8 pt-2 text-gray-500 reveal">
+            <p class="font-script text-3xl text-gray-700 mb-1">José Luis &amp; Olga Lidia</p>
+            <p class="text-xs uppercase tracking-[0.25em]">19 • Diciembre • 2026 | Bodas de Plata</p>
+        </footer>
+
+    </main>
+
+    <script>
+        /* ==========================================================================
+           1. PARTÍCULAS FLOTANTES FESTIVAS (PLATEADO Y DORADO CÁLIDO)
+           ========================================================================== */
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        let particles = [];
+        let particlesStarted = false;
+
+        function resizeCanvas() {
+            if (!canvas) return;
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.reset(true);
+            }
+            reset(initial = false) {
+                const w = canvas ? canvas.width : window.innerWidth;
+                const h = canvas ? canvas.height : window.innerHeight;
+                this.x = Math.random() * w;
+                this.y = initial ? Math.random() * h : h + 10;
+                this.size = Math.random() * 2.6 + 0.8;
+                this.speedY = -(Math.random() * 0.45 + 0.15);
+                this.speedX = (Math.random() - 0.5) * 0.35;
+                this.opacity = Math.random() * 0.55 + 0.2;
+                this.isGold = Math.random() > 0.45;
+            }
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                if (this.y < -10) this.reset(false);
+            }
+            draw() {
+                if (!ctx) return;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.isGold
+                    ? `rgba(212, 175, 55, ${this.opacity})`
+                    : `rgba(156, 163, 175, ${this.opacity})`;
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            if (!canvas) return;
+            particles = [];
+            const count = Math.min(55, Math.floor((canvas.width * canvas.height) / 18000));
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            if (!ctx || !canvas) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+
+        function launchFestiveParticles() {
+            if (particlesStarted) return;
+            particlesStarted = true;
+            resizeCanvas();
+            initParticles();
+            animateParticles();
+        }
+
+        /* ==========================================================================
+           2. REPRODUCTOR DIRECTO MP3 DE "TE AMO - CHAYANNE"
+           ========================================================================== */
+        function iniciarMusicaChayanne() {
+            const audio = document.getElementById('bg-music');
+            const icon = document.getElementById('music-toggle-icon');
+            const status = document.getElementById('music-status-text');
+            if (!audio) return;
+
+            audio.volume = 0.85;
+            audio.play().then(() => {
+                if (icon) icon.className = 'fa-solid fa-pause text-xs';
+                if (status) status.textContent = 'Sonando de fondo';
+            }).catch(() => {
+                if (icon) icon.className = 'fa-solid fa-play text-xs';
+                if (status) status.textContent = 'Toca para escuchar';
+            });
+        }
+
+        function toggleMusicaChayanne() {
+            const audio = document.getElementById('bg-music');
+            const icon = document.getElementById('music-toggle-icon');
+            const status = document.getElementById('music-status-text');
+            if (!audio) return;
+
+            if (audio.paused) {
+                audio.play();
+                if (icon) icon.className = 'fa-solid fa-pause text-xs';
+                if (status) status.textContent = 'Sonando de fondo';
+            } else {
+                audio.pause();
+                if (icon) icon.className = 'fa-solid fa-play text-xs';
+                if (status) status.textContent = 'En pausa';
+            }
+        }
+
+        /* ==========================================================================
+           3. APERTURA AUTÓNOMA E INFALIBLE DE LA PORTADA
+           ========================================================================== */
+        let invitationOpened = false;
+
+        function abrirPortada() {
+            const toggle = document.getElementById('inv-open-toggle');
+            if (toggle) toggle.checked = true;
+
+            const overlay = document.getElementById('envelope-overlay');
+            if (overlay) {
+                overlay.classList.add('opened');
+                overlay.style.opacity = '0';
+                overlay.style.visibility = 'hidden';
+                overlay.style.pointerEvents = 'none';
+                setTimeout(() => {
+                    overlay.style.display = 'none';
+                }, 850);
+            }
+            document.body.style.overflowY = 'auto';
+
+            if (invitationOpened) return;
+            invitationOpened = true;
+
+            const musicBar = document.getElementById('music-player-bar');
+            if (musicBar) {
+                musicBar.classList.remove('hidden');
+                musicBar.classList.add('flex');
+            }
+            iniciarMusicaChayanne();
+
+            triggerRevealAnimations();
+            launchFestiveParticles();
+        }
+
+        /* ==========================================================================
+           4. ANIMACIONES DE APARICIÓN AL HACER SCROLL E INTERACCIÓN DE LUNA DE MIEL
+           ========================================================================== */
+        function triggerRevealAnimations() {
+            const elements = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+            const windowHeight = window.innerHeight;
+            elements.forEach(el => {
+                const elementTop = el.getBoundingClientRect().top;
+                if (elementTop < windowHeight - 30) {
+                    el.classList.add('active');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', triggerRevealAnimations, { passive: true });
+        setTimeout(triggerRevealAnimations, 300);
+
+        function revealHoneymoonCard() {
+            const card = document.getElementById('envelope-gift-card');
+            const hint = document.getElementById('tap-hint');
+            if (card) {
+                card.classList.add('ring-4', 'ring-amber-200', 'scale-[1.02]');
+                setTimeout(() => card.classList.remove('scale-[1.02]'), 400);
+            }
+            if (hint) {
+                hint.innerHTML = '<i class="fa-solid fa-heart text-rose-500"></i> ¡Gracias por ser parte de este sueño de 25 años!';
+                hint.classList.remove('text-gray-400');
+                hint.classList.add('text-amber-700', 'font-medium');
+            }
+        }
+
+        /* ==========================================================================
+           5. CONTADOR REGRESIVO AL 19 DE DICIEMBRE DE 2026 A LAS 12:00 PM (UTC-6)
+           ========================================================================== */
+        const CELEBRATION_TARGET_TIME = new Date('2026-12-19T12:00:00-06:00').getTime();
+
+        function updateCountdown() {
+            const now = Date.now();
+            const diff = Math.max(0, CELEBRATION_TARGET_TIME - now);
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            const daysEl = document.getElementById('days');
+            const hoursEl = document.getElementById('hours');
+            const minutesEl = document.getElementById('minutes');
+            const secondsEl = document.getElementById('seconds');
+
+            if (daysEl) daysEl.textContent = String(days).padStart(2, '0');
+            if (hoursEl) hoursEl.textContent = String(hours).padStart(2, '0');
+            if (minutesEl) minutesEl.textContent = String(minutes).padStart(2, '0');
+            if (secondsEl) secondsEl.textContent = String(seconds).padStart(2, '0');
+        }
+
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+
+        /* ==========================================================================
+           6. CONFIRMACIÓN POR WHATSAPP Y COPIAR TEXTO
+           ========================================================================== */
+        function showToast(text) {
+            const toast = document.getElementById('toast-message');
+            const toastText = document.getElementById('toast-text');
+            toastText.textContent = text;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3500);
+        }
+
+        function sendWhatsAppRSVP() {
+            const nameInput = document.getElementById('guest-name').value.trim();
+            const countInput = document.getElementById('guest-count').value;
+            const guestLabel = nameInput ? `Somos *${nameInput}*` : '¡Hola!';
+
+            const message = `🥂✨ *¡Confirmación Bodas de Plata!* ✨🥂\n\n${guestLabel}, con mucha alegría confirmamos nuestra asistencia (${countInput}) para celebrar los *25 años de matrimonio de José Luis Trejo Rodríguez y Olga Lidia Zúñiga Ángeles* este sábado 19 de diciembre.\n\n¡Ahí estaremos con la mejor actitud para brindar juntos! ❤️`;
+
+            const whatsappUrl = `https://api.whatsapp.com/send?phone=527721658281&text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+            showToast('Abriendo WhatsApp para enviar confirmación...');
+        }
+
+        function copyInvitationText() {
+            const textToCopy = `Hace 25 años dijimos "sí" sin imaginar todas las aventuras, aprendizajes y bendiciones que nos esperaban. Hoy, queremos detener el tiempo un momento para agradecer y festejar nuestras Bodas de Plata rodeados de quienes más queremos.\n\nJosé Luis Trejo Rodríguez y Olga Lidia Zúñiga Ángeles tenemos el honor de invitarlos este sábado 19 de diciembre:\n\n• 12:00 hrs. | Misa de Acción de Gracias en la Parroquia del Sagrado Corazón de Jesús.\n• 14:00 hrs. | Comida y convivencia en Casa Cerrada Los Olivos, Col. Los Manantiales.\n\nSolo les pedimos una cosa: vengan con la mejor actitud para reír, recordar y brindar juntos.\n\nNota importante: No se preocupen por regalos materiales. Tendremos lluvia de sobres para ayudarnos a cumplir un sueño pendiente desde 2001: ¡irnos por fin de luna de miel!\n\n¡Nos dará enorme gusto contar con ustedes!`;
+
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = textToCopy;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextarea);
+
+            showToast('¡Texto de invitación copiado al portapapeles!');
+        }
+
+        window.onload = function () {
+            launchFestiveParticles();
+            updateCountdown();
+            triggerRevealAnimations();
+        };
+    </script>
+</body>
+</html>
